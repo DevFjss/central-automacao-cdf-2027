@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="azul" data-mode="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CDF Automação - Central de Acesso 2027</title>
+
+<!-- Verificação do acesso: utiliza a mesma chave gravada pela página de login -->
+<script>
+(function verificarAcesso() {
+    const URL_LOGIN = "https://devfjss.github.io/login-central-acesso-2027/";
+
+    try {
+        const autenticado = localStorage.getItem("cdf_autenticado");
+
+        if (autenticado !== "true") {
+            const destino = window.location.href;
+            const url = URL_LOGIN + "?redirect=" + encodeURIComponent(destino);
+            window.location.replace(url);
+        }
+    } catch (erro) {
+        window.location.replace(URL_LOGIN);
+    }
+})();
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root {
+    --h: 215;
+    --font: 'Public Sans', system-ui, 'Segoe UI', sans-serif;
+    --bg: #eef1f6;
+    --bg-grad: radial-gradient(1200px 600px at 100% -10%, hsl(var(--h) 70% 88% / .55), transparent 60%),
+               radial-gradient(900px 500px at -10% 110%, hsl(var(--h) 60% 85% / .45), transparent 55%),
+               linear-gradient(180deg, #f3f5f9 0%, #e8ecf3 100%);
+    --surface: #ffffff;
+    --surface-2: #f7f9fc;
+    --ink: #0f1e2e;
+    --muted: #5b6b7c;
+    --line: #dbe2eb;
+    --line-soft: #e8edf3;
+    --ac: hsl(var(--h) 78% 34%);
+    --ac-2: hsl(var(--h) 78% 46%);
+    --ac-soft: hsl(var(--h) 70% 94%);
+    --ac-glow: hsl(var(--h) 90% 60% / .35);
+    /* cor do texto sobre o accent — ajustada por tema/modo abaixo */
+    --on-ac: #ffffff;
+    --on-ac-dim: rgba(255,255,255,.85);
+    --shadow-sm: 0 1px 2px hsl(var(--h) 30% 20% / .06), 0 1px 3px hsl(var(--h) 30% 20% / .08);
+    --shadow-md: 0 4px 12px hsl(var(--h) 30% 20% / .08), 0 2px 6px hsl(var(--h) 30% 20% / .06);
+    --shadow-lg: 0 18px 40px -12px hsl(var(--h) 50% 25% / .30), 0 8px 20px -8px hsl(var(--h) 50% 25% / .18);
+    --radius: 16px;
+    --card-ink: #ffffff;
+    --card-ink-dim: rgba(255,255,255,.86);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { min-height: 100%; }
+body {
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--bg);
+    background-image: var(--bg-grad);
+    background-attachment: fixed;
+    min-height: 100vh;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    transition: background .35s ease, color .35s ease;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+:focus-visible { outline: 3px solid var(--ac); outline-offset: 3px; border-radius: 6px; }
+
+.page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem 1.75rem 2.5rem;
+    animation: in .5s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes in { from { opacity: 0; transform: translateY(10px); } }
+
+/* ================= Header ================= */
+.header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1.25rem; margin-bottom: 2rem;
+}
+.brand { display: flex; align-items: center; gap: 1rem; }
+.mark {
+    width: 54px; height: 54px; border-radius: 16px;
+    background: linear-gradient(135deg, var(--ac) 0%, var(--ac-2) 100%);
+    color: var(--on-ac);
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 1.05rem; letter-spacing: -.03em;
+    box-shadow: 0 8px 20px -6px var(--ac-glow), inset 0 1px 0 rgba(255,255,255,.35);
+    position: relative; overflow: hidden;
+}
+.mark::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%);
+    transform: translateX(-120%); transition: transform .6s ease;
+}
+.brand:hover .mark::after { transform: translateX(120%); }
+.brand h1 {
+    font-size: clamp(1.3rem, 2.4vw, 1.75rem); font-weight: 800;
+    letter-spacing: -.025em; line-height: 1.1;
+    background: linear-gradient(135deg, var(--ink) 0%, var(--ac) 130%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.brand p { font-size: .9rem; color: var(--muted); margin-top: 3px; font-weight: 500; }
+
+.tools { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.when { text-align: right; line-height: 1.15; }
+.when strong { display: block; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.when span { font-size: .78rem; color: var(--muted); text-transform: capitalize; font-weight: 500; }
+
+.avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--ac-soft);
+    color: var(--ac); display: grid; place-items: center;
+    font-weight: 800; font-size: .85rem;
+    border: 2px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--line), var(--shadow-sm);
+}
+
+/* ================= Busca ================= */
+.search { position: relative; margin-bottom: 1.5rem; }
+.search input {
+    width: 100%; height: 62px; padding: 0 150px 0 58px;
+    background: var(--surface); color: var(--ink);
+    border: 1.5px solid var(--line); border-radius: 16px;
+    font: 500 1.05rem var(--font); outline: none;
+    box-shadow: var(--shadow-sm);
+    transition: border-color .2s, box-shadow .25s, transform .2s;
+}
+.search input::placeholder { color: var(--muted); }
+.search input:focus {
+    border-color: var(--ac);
+    box-shadow: 0 0 0 4px var(--ac-soft), var(--shadow-md);
+    transform: translateY(-1px);
+}
+.search .ico {
+    position: absolute; left: 22px; top: 31px; transform: translateY(-50%);
+    color: var(--ac); pointer-events: none; font-size: 1.05rem;
+}
+.search kbd {
+    position: absolute; right: 18px; top: 31px; transform: translateY(-50%);
+    font: 600 .75rem var(--font); color: var(--muted);
+    background: var(--surface-2); border: 1px solid var(--line);
+    border-bottom-width: 2px; border-radius: 8px; padding: 4px 9px;
+    pointer-events: none;
+}
+.search .clear {
+    position: absolute; right: 92px; top: 31px; transform: translateY(-50%);
+    border: 0; background: none; color: var(--muted); font-size: 1.1rem;
+    cursor: pointer; padding: 6px; border-radius: 8px;
+    transition: color .15s, background .15s;
+}
+.search .clear:hover { color: var(--ink); background: var(--surface-2); }
+
+.count {
+    min-height: 1.3rem; margin: 0 0 1rem 4px;
+    font-size: .88rem; color: var(--muted); font-weight: 500;
+}
+
+/* ================= Grid único ================= */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+}
+
+.card {
+    /* --ca é definida para cada bloco pela função colorirBlocos() */
+    --ca: #1d3f6e;
+    --cb: color-mix(in srgb, var(--ca) 62%, #000);
+    position: relative;
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1.15rem 1.25rem 1.3rem;
+    background: linear-gradient(120deg, var(--ca) 0%, var(--cb) 100%);
+    background-size: 220% 100%; background-position: 0% 50%;
+    color: var(--card-ink);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 20px -10px rgba(40,20,10,.45), 0 2px 6px rgba(0,0,0,.12);
+    overflow: hidden;
+    isolation: isolate;
+    transition: transform .25s cubic-bezier(.2,.7,.2,1),
+                box-shadow .25s ease,
+                border-color .25s ease,
+                background-position .6s ease;
+}
+/* barra de "carregamento" na base do bloco */
+.card::before {
+    content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%;
+    background: linear-gradient(90deg, rgba(255,255,255,.35), #fff);
+    transform: scaleX(0); transform-origin: left; opacity: 0;
+}
+.card::after {
+    content: ""; position: absolute; z-index: -1;
+    width: 260px; height: 260px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.28), transparent 65%);
+    top: var(--my, 50%); left: var(--mx, 50%);
+    transform: translate(-50%, -50%) scale(.4);
+    opacity: 0; transition: opacity .3s, transform .3s;
+    pointer-events: none;
+}
+.card:hover, .card:focus-visible {
+    transform: translateY(-3px);
+    background-position: 100% 50%;
+    border-color: rgba(255,255,255,.4);
+    box-shadow: 0 18px 36px -12px rgba(40,20,10,.55), 0 8px 18px -8px rgba(0,0,0,.3);
+}
+.card:hover::before, .card:focus-visible::before {
+    opacity: 1;
+    animation: carregar 1.2s cubic-bezier(.4,0,.2,1) forwards;
+}
+@keyframes carregar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.card:hover::after { opacity: .6; transform: translate(-50%, -50%) scale(1); }
+.card:active { transform: translateY(-1px) scale(.995); }
+
+.card .ic {
+    width: 48px; height: 48px; flex-shrink: 0;
+    display: grid; place-items: center;
+    border-radius: 13px;
+    background: rgba(255,255,255,.16);
+    color: var(--card-ink); font-size: 1.15rem;
+    transition: background .25s, transform .3s, box-shadow .25s;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.3);
+}
+.card:hover .ic {
+    background: rgba(255,255,255,.28);
+    transform: scale(1.08) rotate(-3deg);
+    box-shadow: 0 8px 18px -6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.4);
+}
+.card .txt { min-width: 0; flex: 1; }
+.card b { display: block; font-size: .98rem; font-weight: 700; line-height: 1.25; letter-spacing: -.005em; color: var(--card-ink); text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.card small { display: block; font-size: .82rem; color: var(--card-ink-dim); margin-top: 3px; font-weight: 500; transition: opacity .2s; }
+.card small.trocando { opacity: 0; }
+.card.ativo small { font-weight: 700; color: #fff; }
+.card .arrow {
+    flex-shrink: 0; color: #fff; font-size: .85rem;
+    opacity: .55; transform: translateX(-4px);
+    transition: opacity .2s, transform .25s;
+}
+.card:hover .arrow { opacity: 1; transform: translateX(0); }
+
+/* Card pendente */
+.card.pending {
+    opacity: .6; cursor: not-allowed;
+    background: var(--surface); background-image: none; border-color: var(--line-soft);
+    color: var(--ink); box-shadow: var(--shadow-sm);
+}
+.card.pending b { color: var(--ink); text-shadow: none; }
+.card.pending small { color: var(--muted); }
+.card.pending .ic { background: var(--ac-soft); color: var(--ac); box-shadow: none; }
+.card.pending .arrow { color: var(--muted); }
+.card.pending:hover { transform: none; box-shadow: var(--shadow-sm); border-color: var(--line-soft); }
+.card.pending:hover .ic { background: var(--ac-soft); transform: none; box-shadow: none; }
+.card.pending:hover::before, .card.pending:hover::after { opacity: 0; animation: none; }
+.card.pending:hover .arrow { opacity: 0; }
+
+/* ================= Vazio ================= */
+.empty {
+    text-align: center; padding: 4rem 1rem; color: var(--muted);
+    background: var(--surface); border: 1px dashed var(--line);
+    border-radius: var(--radius); margin-top: 1rem;
+}
+.empty i { display: block; font-size: 2.4rem; margin-bottom: 1rem; color: var(--ac); opacity: .7; }
+.empty strong { color: var(--ink); }
+
+/* ================= Footer ================= */
+.footer {
+    margin-top: 3rem; padding-top: 1.5rem;
+    border-top: 1px solid var(--line-soft);
+    display: flex; justify-content: space-between; flex-wrap: wrap;
+    gap: 1rem; font-size: .85rem; color: var(--muted); font-weight: 500;
+}
+.footer nav { display: flex; gap: 1.6rem; }
+.footer a { position: relative; transition: color .2s; }
+.footer a::after {
+    content: ""; position: absolute; left: 0; bottom: -3px; height: 2px; width: 0;
+    background: var(--ac); border-radius: 2px; transition: width .25s;
+}
+.footer a:hover { color: var(--ac); }
+.footer a:hover::after { width: 100%; }
+
+/* ================= Responsivo ================= */
+@media (max-width: 640px) {
+    .page { padding: 1.25rem 1rem 2rem; }
+    .tools { width: 100%; justify-content: space-between; }
+    .when span, .search kbd { display: none; }
+    .search input { padding-right: 56px; font-size: .95rem; height: 56px; }
+    .search .clear { right: 16px; }
+    .search .ico { top: 28px; }
+    .grid { grid-template-columns: 1fr; gap: .8rem; }
+    .card { padding: 1rem; }
+    .footer { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    .card::after { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+    <header class="header">
+        <div class="brand">
+            <div class="mark" aria-hidden="true">CDF</div>
+            <div>
+                <h1>Central de Acesso 2027</h1>
+                <p>CDF Automação · Coordenação de Descentralização Financeira</p>
+            </div>
+        </div>
+        <div class="tools">
+            <div class="when"><strong id="hora">--:--</strong><span id="data"></span></div>
+            <div class="avatar" title="Usuário">AD</div>
+        </div>
+    </header>
+
+    <div class="search">
+        <i class="fas fa-search ico"></i>
+        <input type="text" id="busca" placeholder="Buscar um sistema, por exemplo: saldo, regularização, emenda" autocomplete="off" autofocus aria-label="Buscar sistema" />
+        <button class="clear" id="limpar" hidden aria-label="Limpar busca"><i class="fas fa-times-circle"></i></button>
+        <kbd>Ctrl K</kbd>
+    </div>
+    <div class="count" id="contador" aria-live="polite"></div>
+
+    <main class="grid" id="grid">
+
+        <a href="https://autoatendimento.bb.com.br/apf-apj-acesso/index.html?origemLogin=bbdigital&ambiente=WEB_PESSOA_JURIDICA_CHAVEJ_GOVERNO&segmento=est#/transacao/lista-logins/0" class="card featured js-item" target="_blank" rel="noopener noreferrer" data-search="banco do brasil bb financeiro">
+            <div class="ic"><i class="fas fa-university"></i></div>
+            <div class="txt"><b>Banco do Brasil</b><small>Financeiro</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://seibahia.ba.gov.br/sip/login.php?sigla_orgao_sistema=GOVBA&sigla_sistema=SEI" class="card featured js-item" target="_blank" rel="noopener noreferrer" data-search="sei sistema processos">
+            <div class="ic"><i class="fas fa-folder-open"></i></div>
+            <div class="txt"><b>Sistema SEI</b><small>Processos</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://www.contedu.com.br/" class="card featured js-item" target="_blank" rel="noopener noreferrer" data-search="contedu prestação de contas">
+            <div class="ic"><i class="fas fa-graduation-cap"></i></div>
+            <div class="txt"><b>ContEdu</b><small>Prestação de contas</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="http://www.sec.ba.gov.br/siig/sistemaescolar/frame.asp" class="card featured js-item" target="_blank" rel="noopener noreferrer" data-search="sistema escolar acadêmico sec">
+            <div class="ic"><i class="fas fa-school"></i></div>
+            <div class="txt"><b>Sistema Escolar</b><small>Acadêmico</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+        <a href="https://devfjss.github.io/nota-tecnica-2027/" class="card js-item" target="_blank" rel="noopener" data-search="nota técnica gabinete gerar">
+            <div class="ic"><i class="fas fa-clipboard-list"></i></div>
+            <div class="txt"><b>Gerar nota técnica</b><small>Gabinete</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+        <a href="https://devfjss.github.io/controle-cartao-manutencao/" class="card js-item" target="_blank" rel="noopener" data-search="limite pnae cartão">
+            <div class="ic"><i class="fas fa-credit-card"></i></div>
+            <div class="txt"><b>Controle Cartão Manutenção</b><small>Cartão PNAE</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://devfjss.github.io/controle-cartao-faed/" class="card js-item" target="_blank" rel="noopener" data-search="limite faed cartão">
+            <div class="ic"><i class="fas fa-credit-card"></i></div>
+            <div class="txt"><b>Controle Cartão FAED</b><small>Cartão FAED</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://devfjss.github.io/controle-cartao-pnae/" class="card js-item" target="_blank" rel="noopener" data-search="limite manutenção cartão">
+            <div class="ic"><i class="fas fa-credit-card"></i></div>
+            <div class="txt"><b>Controle Cartão PNAE</b><small>Cartão Manutenção</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+         <a href="https://devfjss.github.io/backup-cartao-manutencao/" class="card js-item" target="_blank" rel="noopener" data-search="limite manutenção cartão">
+            <div class="ic"><i class="fas fa-credit-card"></i></div>
+            <div class="txt"><b>Backup Gerador Manutenção</b><small>Cartão Manutenção</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+         <a href="https://devfjss.github.io/backup-cartao-faed/" class="card js-item" target="_blank" rel="noopener" data-search="limite manutenção cartão">
+            <div class="ic"><i class="fas fa-credit-card"></i></div>
+            <div class="txt"><b>Backup Gerador FAED</b><small>Cartão FAED</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://devfjss.github.io/backup-cartao-pnae/" class="card js-item" target="_blank" rel="noopener" data-search="limite manutenção cartão">
+            <div class="ic"><i class="fas fa-credit-card"></i></div>
+            <div class="txt"><b>Backup Gerador PNAE</b><small>Cartão PNAE</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+
+
+
+        <a href="https://devfjss.github.io/consulta-saldo-bb/" class="card js-item" target="_blank" rel="noopener" data-search="consultar saldo cartão">
+            <div class="ic"><i class="fas fa-wallet"></i></div>
+            <div class="txt"><b>Consultar Saldo Cartão</b><small>Saldo Cartão</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+          <a href="https://devfjss.github.io/base-calculo-repasse/" class="card js-item" target="_blank" rel="noopener" data-search="consultar saldo cartão">
+            <div class="ic"><i class="fas fa-wallet"></i></div>
+            <div class="txt"><b>Base de Calculo PNAE e FAED</b><small>Calculo PNAE e FAED</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+
+
+        <a href="https://docs.google.com/spreadsheets/d/1UYhT9ZxhONb3nmhCop1ntTmT0Rg__cRPVgClnR9yWIE/edit?gid=330905908#gid=330905908" class="card js-item" target="_blank" rel="noopener noreferrer" data-search="planilha cadastro cartão">
+            <div class="ic"><i class="fas fa-table"></i></div>
+            <div class="txt"><b>Abrir Planilha Cadastro Cartão</b><small>Cadastro de Cartão</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://docs.google.com/spreadsheets/d/1jK-DAZBEZaQ-ES_C1PWo5_tz1vfjZG-LzL8hQcSbv-g/edit?gid=1616163033#gid=1616163033" class="card js-item" target="_blank" rel="noopener noreferrer" data-search="gerar cadastro pnae">
+            <div class="ic"><i class="fas fa-id-card"></i></div>
+            <div class="txt"><b>Gerar Cadastro PNAE</b><small>Cadastro PNAE</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://maloteentregacartao.netlify.app/" class="card js-item" target="_blank" rel="noopener noreferrer" data-search="malote entrega cartão">
+            <div class="ic"><i class="fas fa-box"></i></div>
+            <div class="txt"><b>Malote entrega de cartão</b><small>Malote Entrega</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://devfjss.github.io/pesquisar-gerador-manutencao/" class="card js-item" target="_blank" rel="noopener noreferrer" data-search="pesquisar gerador manutenção">
+            <div class="ic"><i class="fas fa-search-plus"></i></div>
+            <div class="txt"><b>Pesquisar Gerador Manutenção</b><small>Gerador Manutenção</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://devfjss.github.io/pesquisar-gerador-faed/" class="card js-item" target="_blank" rel="noopener noreferrer" data-search="pesquisar gerador faed">
+            <div class="ic"><i class="fas fa-search-plus"></i></div>
+            <div class="txt"><b>Pesquisar Gerador Faed</b><small>Gerador Faed</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://devfjss.github.io/pesquisar-gerador-pnae/" class="card js-item" target="_blank" rel="noopener noreferrer" data-search="pesquisar gerador pnae">
+            <div class="ic"><i class="fas fa-search-plus"></i></div>
+            <div class="txt"><b>Pesquisar Gerador Pnae</b><small>Gerador Pnae</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://devfjss.github.io/web-despesas-faed/" class="card js-item" target="_blank" rel="noopener noreferrer" data-search="gerar regularização faed despesas">
+            <div class="ic"><i class="fas fa-file-signature"></i></div>
+            <div class="txt"><b>Gerar Regularização Faed</b><small>Regularizar Faed</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://devfjss.github.io/web-despesas-pnae/" class="card js-item" target="_blank" rel="noopener noreferrer" data-search="gerar regularização pnae despesas">
+            <div class="ic"><i class="fas fa-file-signature"></i></div>
+            <div class="txt"><b>Gerar Regularização Pnae</b><small>Regularizar Pnae</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://devfjss.github.io/web-despesas-manutencao/" class="card js-item" target="_blank" rel="noopener noreferrer" data-search="gerar regularização manutenção despesas">
+            <div class="ic"><i class="fas fa-file-signature"></i></div>
+            <div class="txt"><b>Gerar Regularização Manutenção</b><small>Regularizar Manutenção</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        
+
+        <a href="https://docs.google.com/spreadsheets/d/1JeFuSRuy94xuuE5xAQXk4KXSyAJ5oUO4NLONZ1_O4yQ/edit?gid=0#gid=0" class="card js-item" target="_blank" rel="noopener noreferrer" data-search="gerar planilha empenho">
+            <div class="ic"><i class="fas fa-file-invoice-dollar"></i></div>
+            <div class="txt"><b>Gerar Planilha Empenho</b><small>Gerar Planilha</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://devfjss.github.io/painel-analisar-dados/" class="card js-item" target="_blank" rel="noopener noreferrer" data-search="painel analisar dados comparar planilha excel escolas aptas manutenção">
+            <div class="ic"><i class="fas fa-file-excel"></i></div>
+            <div class="txt"><b>Painel Analisar Dados</b><small>Comparar Planilha</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://devfjss.github.io/analise-dados-planilha/" class="card js-item" target="_blank" rel="noopener noreferrer" data-search="painel dashboard análise de dados">
+            <div class="ic"><i class="fas fa-chart-pie"></i></div>
+            <div class="txt"><b>Painel-Dashboard</b><small>Análise de Dados</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://devfjss.github.io/acompanhamento-emenda/" class="card js-item" target="_blank" rel="noopener noreferrer" data-search="analisar emenda acompanhamento">
+            <div class="ic"><i class="fas fa-chart-line"></i></div>
+            <div class="txt"><b>Analisar Emenda</b><small>Acompanhamento</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="https://devfjss.github.io/painel-retorno-433-435/" class="card js-item" target="_blank" rel="noopener noreferrer" data-search="painel retorno 433 435 demonstrativo">
+            <div class="ic"><i class="fas fa-undo-alt"></i></div>
+            <div class="txt"><b>Painel retorno 433 - 435</b><small>Analisar uso do demonstrativo</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+        <a href="#" class="card pending js-item" aria-disabled="true" data-search="aguardando link ajustes sistema">
+            <div class="ic"><i class="fas fa-cog"></i></div>
+            <div class="txt"><b>Aguardando Link</b><small>Ajustes do sistema</small></div>
+            <i class="fas fa-arrow-right arrow"></i>
+        </a>
+
+    </main>
+
+    <div class="empty" id="vazio" hidden>
+        <i class="fas fa-search-minus"></i>
+        Nenhum sistema encontrado para “<strong id="termo"></strong>”.<br>Tente outra palavra ou limpe a busca.
+    </div>
+
+    <footer class="footer">
+        <span>CDF Automação · Central de Acesso 2027</span>
+        <nav>
+            <a href="#">Suporte</a>
+            <a href="#">Documentação</a>
+            <a href="#">Contato</a>
+        </nav>
+    </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const ler = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+
+/* ===== Busca ===== */
+function filtrar() {
+    const bruto = $('busca').value.trim();
+    const q = norm(bruto);
+    let total = 0;
+    document.querySelectorAll('.js-item').forEach(el => {
+        const ok = !q || norm((el.dataset.search || '') + ' ' + el.textContent).includes(q);
+        el.hidden = !ok;
+        if (ok) total++;
+    });
+    $('vazio').hidden = !(q && total === 0);
+    $('termo').textContent = bruto;
+    $('limpar').hidden = !q;
+    $('contador').textContent = q && total ? total + (total === 1 ? ' resultado' : ' resultados') : '';
+}
+function limpar() { $('busca').value = ''; filtrar(); $('busca').focus(); }
+
+$('busca').addEventListener('input', filtrar);
+$('limpar').addEventListener('click', limpar);
+document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('busca').focus(); $('busca').select(); }
+    if (e.key === 'Escape' && document.activeElement === $('busca')) limpar();
+    if (e.key === 'Enter' && document.activeElement === $('busca')) {
+        const primeiro = document.querySelector('.js-item:not([hidden]):not(.pending)');
+        if ($('busca').value.trim() && primeiro) primeiro.click();
+    }
+});
+
+/* ===== Hora e data ===== */
+function relogio() {
+    const n = new Date();
+    $('hora').textContent = n.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    $('data').textContent = n.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+relogio(); setInterval(relogio, 30000);
+
+/* ===== Blocos automáticos =====
+   Para criar um bloco novo, basta copiar um <a class="card"> dentro do <main id="grid">
+   e trocar o href, o título (<b>) e o subtítulo (<small>).
+   - href com link  -> bloco ativo, com cor, brilho, load e troca de texto
+   - href="#" ou vazio -> bloco "pendente" (apagado, sem clique)
+   Ao colocar o link depois, o bloco vira ativo sozinho. */
+const grid = $('grid');
+
+function bloqueado(e) { e.preventDefault(); }
+
+function prepararCard(card) {
+    // estado: pendente ou ativo, decidido pelo href
+    const href = (card.getAttribute('href') || '').trim();
+    const pendente = !href || href === '#' || href.toLowerCase().startsWith('javascript:');
+    card.classList.add('js-item');
+    card.classList.toggle('pending', pendente);
+    if (pendente) card.setAttribute('aria-disabled', 'true'); else card.removeAttribute('aria-disabled');
+    if (!pendente && !card.target) { card.target = '_blank'; card.rel = 'noopener noreferrer'; }
+
+    // estrutura mínima: garante <small> e seta mesmo se o bloco foi criado incompleto
+    let info = card.querySelector('small');
+    if (!info) {
+        let txt = card.querySelector('.txt');
+        if (!txt) { txt = document.createElement('div'); txt.className = 'txt'; card.appendChild(txt); }
+        info = document.createElement('small');
+        txt.appendChild(info);
+    }
+    if (!card.querySelector('.arrow')) {
+        const seta = document.createElement('i'); seta.className = 'fas fa-arrow-right arrow'; card.appendChild(seta);
+    }
+    // guarda o texto original sempre que não estiver no meio da animação
+    if (!card.classList.contains('ativo')) info.dataset.original = info.textContent;
+
+    if (card._pronto) return;       // listeners só uma vez por bloco
+    card._pronto = true;
+
+    let t1, t0;
+    const trocar = txt => {
+        info.classList.add('trocando');
+        clearTimeout(t0);
+        t0 = setTimeout(() => { info.textContent = txt; info.classList.remove('trocando'); }, 120);
+    };
+    const entrar = () => {
+        if (card.classList.contains('pending')) return;
+        clearTimeout(t1);
+        info.dataset.original = info.dataset.original ?? info.textContent;
+        card.classList.add('ativo');
+        trocar('Você está aqui · abrindo…');
+        t1 = setTimeout(() => trocar('Pronto! Clique para acessar'), 1200);
+    };
+    const sair = () => {
+        clearTimeout(t1); clearTimeout(t0);
+        card.classList.remove('ativo');
+        info.classList.remove('trocando');
+        if (info.dataset.original !== undefined) info.textContent = info.dataset.original;
+    };
+    card.addEventListener('mouseenter', entrar);
+    card.addEventListener('mouseleave', sair);
+    card.addEventListener('focus', entrar);
+    card.addEventListener('blur', sair);
+    card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+    card.addEventListener('click', e => { if (card.classList.contains('pending')) bloqueado(e); });
+    card.addEventListener('keydown', e => {
+        if (card.classList.contains('pending') && (e.key === 'Enter' || e.key === ' ')) bloqueado(e);
+    });
+}
+
+/* ===== Cores dos blocos =====
+   Cada bloco recebe uma cor diferente, na ordem em que aparece.
+   Para trocar uma cor, basta editar a lista abaixo. */
+const CORES = [
+    '#0000e0', '#0a7b0a', '#e00000', '#2f1434', '#c2009b', '#0069e0', '#586600', '#b94427',
+    '#053642', '#b400e0', '#000066', '#d01177', '#7b4e0a', '#0a7b7b', '#663d53', '#1137d0',
+    '#d01137', '#000a47', '#0a7b4e', '#470e00', '#7800a3', '#496679', '#353b8d', '#1f3b0c',
+    '#970c3a', '#8c5c54', '#660066', '#0c5f97', '#8c548c', '#66663d', '#403426', '#66003d'
+];
+
+function colorirBlocos() {
+    grid.querySelectorAll('a.card').forEach((card, i) => {
+        // acabando a lista, gera novos tons automaticamente
+        const cor = CORES[i] || `hsl(${(i * 137.5) % 360} 70% 26%)`;
+        card.style.setProperty('--ca', cor);
+    });
+}
+
+const prepararTodos = () => {
+    grid.querySelectorAll('a.card').forEach(prepararCard);
+    colorirBlocos();
+};
+prepararTodos();
+
+// Se um bloco for adicionado ou o href mudar depois, ele se ajusta sozinho
+new MutationObserver(prepararTodos).observe(grid, { childList: true });
+new MutationObserver(prepararTodos).observe(grid, { subtree: true, attributes: true, attributeFilter: ['href'] });
+</script>
+</body>
+</html>
